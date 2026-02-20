@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% block title %}Bills{% endblock %}
+{% block page_title %}Bills Management{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header-banner">
+    <div class="page-header-content">
+        <div class="page-header-icon">
+            <i class="fas fa-file-invoice-dollar"></i>
+        </div>
+        <div>
+            <h2>Bills Management</h2>
+            <p class="page-header-subtitle">Generate invoices, track payments, and manage billing records</p>
+        </div>
+    </div>
+</div>
+
+<!-- Bills Card -->
+<div class="card card-has-table">
+    <div class="card-header">
+        <div class="card-header-title">
+            <i class="fas fa-receipt"></i>
+            <h3>All Bills</h3>
+        </div>
+        <div class="card-header-actions">
+            {% if bills and bills.items %}
+            <span class="record-count-badge">
+                <i class="fas fa-file-alt"></i>
+                {{ bills.total }} Record{{ 's' if bills.total != 1 }}
+            </span>
+            {% endif %}
+            <button class="btn btn-sm btn-primary btn-with-icon" onclick="openModal('generateBillModal')">
+                <i class="fas fa-plus"></i> Generate Bill
+            </button>
+        </div>
+    </div>
+    <div class="card-body no-padding">
+        {% if bills.items %}
+        <div class="table-responsive">
+            <table class="data-table data-table-hoverable">
+                <thead>
+                    <tr>
+                        <th class="th-narrow">ID</th>
+                        <th>Patient</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th class="th-actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in bills.items %}
+                    <tr class="table-row-animated">
+                        <td>
+                            <span class="text-id">#{{ b.id }}</span>
+                        </td>
+                        <td>
+                            <div class="user-inline">
+                                <div class="user-avatar-sm">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <span class="user-inline-name">{{ b.patient.name }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="amount-cell">
+                                <span class="amount-currency">$</span>
+                                <span class="amount-value">{{ "%.2f"|format(b.amount) }}</span>
+                            </span>
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ 'completed' if b.status == 'Paid' else 'pending' }}">
+                                {% if b.status == 'Paid' %}
+                                    <i class="fas fa-check-circle"></i>
+                                {% else %}
+                                    <i class="fas fa-clock"></i>
+                                {% endif %}
+                                {{ b.status }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="date-cell">
+                                <span class="date-primary">{{ b.date.strftime('%b %d, %Y') }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                {% if b.status == 'Unpaid' %}
+                                <form method="POST"
+                                      action="{{ url_for('receptionist.mark_paid', bill_id=b.id) }}"
+                                      class="inline-form"
+                                      onsubmit="return confirm('Mark this bill as paid?')">
+                                    <button type="submit" class="btn btn-xs btn-success btn-with-icon" title="Mark as Paid">
+                                        <i class="fas fa-check"></i> Pay
+                                    </button>
+                                </form>
+                                {% endif %}
+                                <a href="{{ url_for('receptionist.invoice', bill_id=b.id) }}"
+                                   class="btn btn-xs btn-primary btn-with-icon"
+                                   target="_blank"
+                                   title="View Invoice">
+                                    <i class="fas fa-print"></i> Invoice
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if bills.pages > 1 %}
+        <div class="pagination-wrapper">
+            <div class="pagination">
+                {% if bills.has_prev %}
+                <a href="?page={{ bills.prev_num }}" class="pagination-btn pagination-prev">
+                    <i class="fas fa-chevron-left"></i>
+                    <span>Previous</span>
+                </a>
+                {% else %}
+                <span class="pagination-btn pagination-prev disabled">
+                    <i class="fas fa-chevron-left"></i>
+                    <span>Previous</span>
+                </span>
+                {% endif %}
+
+                <div class="pagination-pages">
+                    {% for p in range(1, bills.pages + 1) %}
+                        {% if p == bills.page %}
+                            <span class="pagination-page active">{{ p }}</span>
+                        {% elif p <= 3 or p > bills.pages - 3 or (p >= bills.page - 1 and p <= bills.page + 1) %}
+                            <a href="?page={{ p }}" class="pagination-page">{{ p }}</a>
+                        {% elif p == 4 or p == bills.pages - 3 %}
+                            <span class="pagination-ellipsis">...</span>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                {% if bills.has_next %}
+                <a href="?page={{ bills.next_num }}" class="pagination-btn pagination-next">
+                    <span>Next</span>
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+                {% else %}
+                <span class="pagination-btn pagination-next disabled">
+                    <span>Next</span>
+                    <i class="fas fa-chevron-right"></i>
+                </span>
+                {% endif %}
+            </div>
+            <div class="pagination-info">
+                Showing page <strong>{{ bills.page }}</strong> of <strong>{{ bills.pages }}</strong>
+                ({{ bills.total }} total records)
+            </div>
+        </div>
+        {% endif %}
+
+        {% else %}
+        <!-- Empty State -->
+        <div class="empty-state">
+            <div class="empty-state-icon">
+                <i class="fas fa-file-invoice"></i>
+            </div>
+            <h4>No Bills Generated Yet</h4>
+            <p>Start by generating your first bill for a patient.</p>
+            <button class="btn btn-primary btn-with-icon" onclick="openModal('generateBillModal')">
+                <i class="fas fa-plus"></i> Generate First Bill
+            </button>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Generate Bill Modal -->
+<div class="modal-overlay" id="generateBillModal">
+    <div class="modal modal-md">
+        <div class="modal-header">
+            <div class="modal-header-title">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <h3>Generate New Bill</h3>
+            </div>
+            <button class="modal-close" onclick="closeModal('generateBillModal')" aria-label="Close">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <form method="POST" action="{{ url_for('receptionist.generate_bill') }}">
+            <div class="modal-body">
+                <div class="form-modern">
+                    <div class="form-group">
+                        <label for="bill_patient_id" class="form-label">
+                            <i class="fas fa-user"></i> Patient
+                            <span class="required-asterisk">*</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <select id="bill_patient_id" name="patient_id" class="form-select" required>
+                                <option value="">Select Patient</option>
+                                {% for p in patients %}
+                                <option value="{{ p.id }}">{{ p.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bill_amount" class="form-label">
+                            <i class="fas fa-dollar-sign"></i> Amount
+                            <span class="required-asterisk">*</span>
+                        </label>
+                        <div class="input-wrapper input-with-prefix">
+                            <span class="input-prefix">$</span>
+                            <input type="number"
+                                   id="bill_amount"
+                                   name="amount"
+                                   class="form-input"
+                                   step="0.01"
+                                   min="0"
+                                   placeholder="0.00"
+                                   required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bill_description" class="form-label">
+                            <i class="fas fa-align-left"></i> Description
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="text"
+                                   id="bill_description"
+                                   name="description"
+                                   class="form-input"
+                                   placeholder="e.g., Consultation, Lab Test, X-Ray...">
+                        </div>
+                        <span class="form-hint">
+                            <i class="fas fa-info-circle"></i>
+                            Leave blank to default to "Medical Services".
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeModal('generateBillModal')">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button type="submit" class="btn btn-primary btn-with-icon">
+                    <i class="fas fa-file-invoice"></i> Generate Bill
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

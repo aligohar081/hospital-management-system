@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Manage Receptionists{% endblock %}
+{% block page_title %}Manage Receptionists{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-user-nurse"></i> Receptionists</h3>
+        <div class="card-actions">
+            <form method="GET" class="search-form" style="display:inline-flex; gap:0.5rem; align-items:center;">
+                <input type="text" name="search" placeholder="Search by name or email..." value="{{ search }}" class="search-input">
+                <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-search"></i></button>
+                {% if search %}
+                    <a href="{{ request.path }}" class="btn btn-sm btn-outline" title="Clear search"><i class="fas fa-times"></i></a>
+                {% endif %}
+            </form>
+            <button class="btn btn-sm btn-primary" onclick="openModal('addReceptionistModal')">
+                <i class="fas fa-plus"></i> Add Receptionist
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if receptionists.items %}
+        <p class="text-muted" style="margin-bottom:1rem; font-size:0.85rem;">
+            Showing {{ receptionists.items|length }} of {{ receptionists.total }} receptionists
+            {% if search %} matching "<strong>{{ search }}</strong>"{% endif %}
+        </p>
+        {% endif %}
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Joined</th>
+                        <th style="text-align:center;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in receptionists.items %}
+                    <tr class="table-row-hover">
+                        <td><span class="text-muted">#{{ r.id }}</span></td>
+                        <td>
+                            <div class="user-cell">
+                                <img src="{{ url_for('static', filename='uploads/' + r.profile_image) }}"
+                                     class="table-avatar"
+                                     alt="{{ r.username }}"
+                                     onerror="this.src='{{ url_for('static', filename='images/default_avatar.png') }}'">
+                                <div>
+                                    <strong>{{ r.username }}</strong>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <a href="mailto:{{ r.email }}" style="color:inherit; text-decoration:none;" title="Send email">
+                                <i class="fas fa-envelope" style="color:#94a3b8; margin-right:0.3rem; font-size:0.8rem;"></i>
+                                {{ r.email }}
+                            </a>
+                        </td>
+                        <td>
+                            <div style="line-height:1.4;">
+                                <span>{{ r.created_at.strftime('%b %d, %Y') }}</span>
+                            </div>
+                        </td>
+                        <td style="text-align:center;">
+                            <form method="POST" action="{{ url_for('admin.delete_receptionist', user_id=r.id) }}" style="display:inline"
+                                  onsubmit="return confirm('Are you sure you want to delete {{ r.username }}? This cannot be undone.')">
+                                <button type="submit" class="btn btn-xs btn-danger" title="Delete receptionist">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                    {% if not receptionists.items %}
+                    <tr>
+                        <td colspan="5" class="text-center" style="padding:3rem 1rem;">
+                            <div class="empty-state">
+                                <i class="fas fa-user-nurse" style="font-size:2.5rem; color:#cbd5e1; margin-bottom:0.75rem;"></i>
+                                <h4 style="color:#64748b; margin-bottom:0.25rem;">No Receptionists Found</h4>
+                                <p class="text-muted" style="font-size:0.85rem;">
+                                    {% if search %}No results for "<strong>{{ search }}</strong>". Try a different search.
+                                    {% else %}Get started by adding your first receptionist.{% endif %}
+                                </p>
+                                {% if not search %}
+                                <button class="btn btn-sm btn-primary" style="margin-top:0.75rem;" onclick="openModal('addReceptionistModal')">
+                                    <i class="fas fa-plus"></i> Add Receptionist
+                                </button>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if receptionists.pages > 1 %}
+        <div class="pagination" style="margin-top:1.5rem;">
+            {% if receptionists.has_prev %}
+                <a href="?page={{ receptionists.prev_num }}&search={{ search }}" class="btn btn-sm btn-outline">&laquo; Prev</a>
+            {% else %}
+                <span class="btn btn-sm btn-outline disabled" style="opacity:0.4; pointer-events:none;">&laquo; Prev</span>
+            {% endif %}
+            <span class="page-info">Page {{ receptionists.page }} of {{ receptionists.pages }}</span>
+            {% if receptionists.has_next %}
+                <a href="?page={{ receptionists.next_num }}&search={{ search }}" class="btn btn-sm btn-outline">Next &raquo;</a>
+            {% else %}
+                <span class="btn btn-sm btn-outline disabled" style="opacity:0.4; pointer-events:none;">Next &raquo;</span>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Add Receptionist Modal -->
+<div class="modal-overlay" id="addReceptionistModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3><i class="fas fa-user-plus" style="margin-right:0.5rem;"></i> Add Receptionist</h3>
+            <button class="modal-close" onclick="closeModal('addReceptionistModal')" aria-label="Close">&times;</button>
+        </div>
+        <form method="POST" action="{{ url_for('admin.add_receptionist') }}" enctype="multipart/form-data">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label><i class="fas fa-user" style="margin-right:0.3rem; color:#94a3b8;"></i> Username</label>
+                    <input type="text" name="username" required minlength="3" placeholder="e.g. jane_doe">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-envelope" style="margin-right:0.3rem; color:#94a3b8;"></i> Email</label>
+                    <input type="email" name="email" required placeholder="receptionist@clinic.com">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-lock" style="margin-right:0.3rem; color:#94a3b8;"></i> Password</label>
+                    <input type="password" name="password" required minlength="6" placeholder="Minimum 6 characters">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-camera" style="margin-right:0.3rem; color:#94a3b8;"></i> Profile Picture <small class="text-muted">(optional)</small></label>
+                    <input type="file" name="profile_image" accept=".jpg,.jpeg,.png">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeModal('addReceptionistModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Add Receptionist</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

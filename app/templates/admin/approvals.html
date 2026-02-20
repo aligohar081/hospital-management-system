@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Pending Approvals{% endblock %}
+{% block page_title %}Pending Approvals{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3>
+            <i class="fas fa-user-check"></i> Pending Approvals
+            {% if pending_users %}
+                <span class="badge" style="background:var(--danger, #ef4444); color:#fff; font-size:0.75rem; padding:0.2rem 0.6rem; border-radius:999px; margin-left:0.5rem; vertical-align:middle;">
+                    {{ pending_users|length }}
+                </span>
+            {% endif %}
+        </h3>
+    </div>
+    <div class="card-body">
+        {% if pending_users %}
+        <!-- Bulk info banner -->
+        <div style="background:linear-gradient(135deg, #fef3c7, #fffbeb); border:1px solid #fbbf24; border-radius:0.5rem; padding:0.75rem 1rem; margin-bottom:1.25rem; display:flex; align-items:center; gap:0.6rem;">
+            <i class="fas fa-info-circle" style="color:#d97706; font-size:1.1rem;"></i>
+            <span style="color:#92400e; font-size:0.875rem;">
+                <strong>{{ pending_users|length }}</strong> user{{ 's' if pending_users|length > 1 }} awaiting your review. Approve to grant access or reject to remove.
+            </span>
+        </div>
+        {% endif %}
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Registered</th>
+                        <th style="text-align:center;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in pending_users %}
+                    <tr class="table-row-hover">
+                        <td><span class="text-muted">#{{ u.id }}</span></td>
+                        <td>
+                            <div class="user-cell">
+                                <img src="{{ url_for('static', filename='uploads/' + u.profile_image) }}"
+                                     class="table-avatar"
+                                     alt="{{ u.username }}'s avatar"
+                                     onerror="this.src='{{ url_for('static', filename='images/default_avatar.png') }}'">
+                                <div>
+                                    <strong>{{ u.username }}</strong>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <a href="mailto:{{ u.email }}" style="color:inherit; text-decoration:none;" title="Send email">
+                                {{ u.email }}
+                            </a>
+                        </td>
+                        <td><span class="user-role badge-{{ u.role }}">{{ u.role|capitalize }}</span></td>
+                        <td>
+                            <div style="line-height:1.4;">
+                                <span>{{ u.created_at.strftime('%b %d, %Y') }}</span><br>
+                                <small class="text-muted">{{ u.created_at.strftime('%I:%M %p') }}</small>
+                            </div>
+                        </td>
+                        <td style="text-align:center;">
+                            <div style="display:inline-flex; gap:0.4rem;">
+                                <form method="POST" action="{{ url_for('admin.approve_user', user_id=u.id) }}">
+                                    <button type="submit" class="btn btn-xs btn-success" title="Approve user">
+                                        <i class="fas fa-check"></i> Approve
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ url_for('admin.reject_user', user_id=u.id) }}"
+                                      onsubmit="return confirm('Are you sure you want to reject and delete {{ u.username }}? This action cannot be undone.')">
+                                    <button type="submit" class="btn btn-xs btn-danger" title="Reject and delete user">
+                                        <i class="fas fa-times"></i> Reject
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                    {% if not pending_users %}
+                    <tr>
+                        <td colspan="6" class="text-center" style="padding:3rem 1rem;">
+                            <div class="empty-state">
+                                <i class="fas fa-check-double" style="font-size:2.5rem; color:#10b981; margin-bottom:0.75rem;"></i>
+                                <h4 style="color:#64748b; margin-bottom:0.25rem;">All Caught Up! 🎉</h4>
+                                <p class="text-muted" style="font-size:0.85rem;">No pending approvals at the moment.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

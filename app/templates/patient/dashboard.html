@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+{% block title %}Patient Dashboard{% endblock %}
+{% block page_title %}Patient Dashboard{% endblock %}
+
+{% block content %}
+{% if patient %}
+
+<!-- Welcome Banner -->
+<div class="welcome-banner welcome-banner-patient">
+    <div class="welcome-banner-content">
+        <div class="welcome-banner-text">
+            <h2>Welcome back, {{ current_user.username }}! 👋</h2>
+            <p>Here's a quick overview of your health records and upcoming activity.</p>
+        </div>
+        <div class="welcome-banner-art">
+            <i class="fas fa-heartbeat"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid stats-grid-2">
+    <div class="stat-card">
+        <div class="stat-card-inner stat-blue">
+            <div class="stat-icon-wrapper">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <div class="stat-info">
+                <span class="stat-number">{{ appointments|length }}</span>
+                <span class="stat-label">Recent Appointments</span>
+            </div>
+            <div class="stat-footer">
+                <a href="{{ url_for('patient.appointments') }}" class="stat-link">
+                    View all <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-inner stat-orange">
+            <div class="stat-icon-wrapper">
+                <i class="fas fa-file-invoice-dollar"></i>
+            </div>
+            <div class="stat-info">
+                <span class="stat-number">{{ bills|length }}</span>
+                <span class="stat-label">Recent Bills</span>
+            </div>
+            <div class="stat-footer">
+                <a href="{{ url_for('patient.bills') }}" class="stat-link">
+                    View all <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="quick-actions-bar">
+    <h4 class="quick-actions-title"><i class="fas fa-bolt"></i> Quick Actions</h4>
+    <div class="quick-actions-grid">
+        <a href="{{ url_for('patient.appointments') }}" class="quick-action-card">
+            <div class="quick-action-icon bg-primary">
+                <i class="fas fa-calendar-alt"></i>
+            </div>
+            <span>My Appointments</span>
+        </a>
+        <a href="{{ url_for('patient.bills') }}" class="quick-action-card">
+            <div class="quick-action-icon bg-warning">
+                <i class="fas fa-receipt"></i>
+            </div>
+            <span>My Bills</span>
+        </a>
+        <a href="{{ url_for('patient.profile') }}" class="quick-action-card">
+            <div class="quick-action-icon bg-info">
+                <i class="fas fa-user-cog"></i>
+            </div>
+            <span>My Profile</span>
+        </a>
+    </div>
+</div>
+
+<!-- Dashboard Grid -->
+<div class="dashboard-grid dashboard-grid-2">
+    <!-- Recent Appointments -->
+    <div class="card card-has-table">
+        <div class="card-header">
+            <div class="card-header-title">
+                <i class="fas fa-calendar-check"></i>
+                <h3>Recent Appointments</h3>
+            </div>
+            <div class="card-header-actions">
+                <a href="{{ url_for('patient.appointments') }}" class="btn btn-sm btn-outline-primary">
+                    View All <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+        <div class="card-body no-padding">
+            <div class="table-responsive">
+                <table class="data-table data-table-hoverable">
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Doctor</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in appointments %}
+                        <tr class="table-row-animated">
+                            <td>
+                                <div class="date-cell">
+                                    <span class="date-primary">{{ a.date.strftime('%b %d, %Y') }}</span>
+                                    <span class="date-secondary">{{ a.date.strftime('%I:%M %p') }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="doctor-inline">
+                                    <div class="doctor-avatar-sm">
+                                        <i class="fas fa-user-md"></i>
+                                    </div>
+                                    <span>Dr. {{ a.doctor.user.username }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="status-badge status-{{ a.status|lower }}">
+                                    {% if a.status == 'Pending' %}
+                                        <i class="fas fa-clock"></i>
+                                    {% elif a.status == 'Completed' %}
+                                        <i class="fas fa-check-circle"></i>
+                                    {% elif a.status == 'Cancelled' %}
+                                        <i class="fas fa-times-circle"></i>
+                                    {% endif %}
+                                    {{ a.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                        {% if not appointments %}
+                        <tr>
+                            <td colspan="3">
+                                <div class="empty-state empty-state-compact">
+                                    <div class="empty-state-icon">
+                                        <i class="fas fa-calendar-plus"></i>
+                                    </div>
+                                    <h4>No Appointments Yet</h4>
+                                    <p>Your upcoming appointments will appear here.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Bills -->
+    <div class="card card-has-table">
+        <div class="card-header">
+            <div class="card-header-title">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <h3>Recent Bills</h3>
+            </div>
+            <div class="card-header-actions">
+                <a href="{{ url_for('patient.bills') }}" class="btn btn-sm btn-outline-primary">
+                    View All <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+        <div class="card-body no-padding">
+            <div class="table-responsive">
+                <table class="data-table data-table-hoverable">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in bills %}
+                        <tr class="table-row-animated">
+                            <td>
+                                <div class="date-cell">
+                                    <span class="date-primary">{{ b.date.strftime('%b %d, %Y') }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="amount-cell">
+                                    <span class="amount-currency">$</span>
+                                    <span class="amount-value">{{ "%.2f"|format(b.amount) }}</span>
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-badge status-{{ 'completed' if b.status == 'Paid' else 'pending' }}">
+                                    {% if b.status == 'Paid' %}
+                                        <i class="fas fa-check-circle"></i>
+                                    {% else %}
+                                        <i class="fas fa-clock"></i>
+                                    {% endif %}
+                                    {{ b.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                        {% if not bills %}
+                        <tr>
+                            <td colspan="3">
+                                <div class="empty-state empty-state-compact">
+                                    <div class="empty-state-icon">
+                                        <i class="fas fa-file-invoice"></i>
+                                    </div>
+                                    <h4>No Bills Yet</h4>
+                                    <p>Your billing records will appear here.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<!-- No Patient Record State -->
+<div class="card">
+    <div class="card-body">
+        <div class="empty-state empty-state-lg">
+            <div class="empty-state-icon empty-state-icon-warning">
+                <i class="fas fa-user-slash"></i>
+            </div>
+            <h3>No Patient Record Found</h3>
+            <p>Your account is not linked to a patient record yet. Please contact the receptionist to complete your registration.</p>
+            <div class="empty-state-actions">
+                <a href="{{ url_for('patient.profile') }}" class="btn btn-primary">
+                    <i class="fas fa-user"></i> View My Profile
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

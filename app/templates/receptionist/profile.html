@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Receptionist Profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="profile-page">
+    <!-- Profile Main Card -->
+    <div class="profile-card-modern">
+        <!-- Profile Cover -->
+        <div class="profile-cover profile-cover-receptionist">
+            <div class="profile-cover-overlay"></div>
+            <div class="profile-cover-content">
+                <div class="profile-avatar-wrapper">
+                    <img src="{{ url_for('static', filename='uploads/' + current_user.profile_image) }}"
+                         class="profile-avatar-lg"
+                         alt="{{ current_user.username }}"
+                         onerror="this.src='{{ url_for('static', filename='images/default_avatar.png') }}'">
+                    <span class="profile-avatar-badge">
+                        <i class="fas fa-concierge-bell"></i>
+                    </span>
+                </div>
+                <h2 class="profile-name">{{ current_user.username }}</h2>
+                <span class="profile-role-badge badge-receptionist">
+                    <i class="fas fa-concierge-bell"></i> Receptionist
+                </span>
+            </div>
+        </div>
+
+        <!-- Profile Details -->
+        <div class="profile-body">
+            <!-- Account Information -->
+            <div class="profile-section">
+                <h4 class="profile-section-title">
+                    <i class="fas fa-id-card"></i> Account Information
+                </h4>
+                <div class="profile-info-grid">
+                    <div class="profile-info-item">
+                        <div class="profile-info-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div class="profile-info-content">
+                            <span class="profile-info-label">Email Address</span>
+                            <span class="profile-info-value">{{ current_user.email }}</span>
+                        </div>
+                    </div>
+
+                    <div class="profile-info-item">
+                        <div class="profile-info-icon">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <div class="profile-info-content">
+                            <span class="profile-info-label">Member Since</span>
+                            <span class="profile-info-value">{{ current_user.created_at.strftime('%B %d, %Y') }}</span>
+                        </div>
+                    </div>
+
+                    <div class="profile-info-item">
+                        <div class="profile-info-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="profile-info-content">
+                            <span class="profile-info-label">Role</span>
+                            <span class="profile-info-value">Receptionist</span>
+                        </div>
+                    </div>
+
+                    <div class="profile-info-item">
+                        <div class="profile-info-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="profile-info-content">
+                            <span class="profile-info-label">Account Status</span>
+                            <span class="profile-info-value">
+                                <span class="status-badge status-completed">
+                                    <i class="fas fa-check-circle"></i> Approved
+                                </span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Work Summary -->
+            <div class="profile-section">
+                <h4 class="profile-section-title">
+                    <i class="fas fa-briefcase"></i> Work Summary
+                </h4>
+                <div class="profile-notice profile-notice-info">
+                    <div class="profile-notice-icon">
+                        <i class="fas fa-info-circle"></i>
+                    </div>
+                    <div class="profile-notice-content">
+                        <h5>Front Desk Operations</h5>
+                        <p>You manage patient registrations, appointment scheduling, and billing. Visit your
+                            <a href="{{ url_for('receptionist.dashboard') }}">dashboard</a> for today's overview.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

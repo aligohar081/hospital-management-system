@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}All Appointments{% endblock %}
+{% block page_title %}All Appointments{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-calendar-check"></i> Appointments</h3>
+        <div class="card-actions">
+            <!-- Search & Filter -->
+            <form method="GET" class="search-form" style="display:inline-flex; gap:0.5rem; align-items:center;">
+                <input type="text" name="search" placeholder="Search patient or doctor..." value="{{ request.args.get('search', '') }}" class="search-input">
+                <select name="status" class="search-input" style="width:auto;">
+                    <option value="">All Statuses</option>
+                    <option value="Pending" {{ 'selected' if request.args.get('status') == 'Pending' }}>Pending</option>
+                    <option value="Completed" {{ 'selected' if request.args.get('status') == 'Completed' }}>Completed</option>
+                    <option value="Cancelled" {{ 'selected' if request.args.get('status') == 'Cancelled' }}>Cancelled</option>
+                </select>
+                <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-search"></i></button>
+            </form>
+            <a href="{{ url_for('admin.export_appointments') }}" class="btn btn-sm btn-outline" title="Export to CSV">
+                <i class="fas fa-download"></i> Export CSV
+            </a>
+        </div>
+    </div>
+    <div class="card-body">
+        <!-- Results count -->
+        {% if appointments.items %}
+        <p class="text-muted" style="margin-bottom:1rem; font-size:0.85rem;">
+            Showing {{ appointments.items|length }} of {{ appointments.total }} appointments
+        </p>
+        {% endif %}
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Date & Time</th>
+                        <th>Status</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in appointments.items %}
+                    <tr class="table-row-hover">
+                        <td><span class="text-muted">#{{ a.id }}</span></td>
+                        <td>
+                            <div class="user-cell">
+                                <i class="fas fa-user-circle" style="color:var(--primary); margin-right:0.4rem;"></i>
+                                <strong>{{ a.patient.name }}</strong>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="user-cell">
+                                <i class="fas fa-stethoscope" style="color:var(--success, #10b981); margin-right:0.4rem;"></i>
+                                Dr. {{ a.doctor.user.username }}
+                            </div>
+                        </td>
+                        <td>
+                            <div style="line-height:1.4;">
+                                <span>{{ a.date.strftime('%b %d, %Y') }}</span><br>
+                                <small class="text-muted">{{ a.date.strftime('%I:%M %p') }}</small>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ a.status|lower }}">
+                                {% if a.status|lower == 'pending' %}<i class="fas fa-clock"></i>
+                                {% elif a.status|lower == 'completed' %}<i class="fas fa-check-circle"></i>
+                                {% elif a.status|lower == 'cancelled' %}<i class="fas fa-times-circle"></i>
+                                {% endif %}
+                                {{ a.status }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if a.notes %}
+                                <span title="{{ a.notes }}" style="cursor:help;">
+                                    {{ a.notes[:40] }}{% if a.notes|length > 40 %}…{% endif %}
+                                </span>
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                    {% if not appointments.items %}
+                    <tr>
+                        <td colspan="6" class="text-center" style="padding:3rem 1rem;">
+                            <div class="empty-state">
+                                <i class="fas fa-calendar-times" style="font-size:2.5rem; color:#cbd5e1; margin-bottom:0.75rem;"></i>
+                                <h4 style="color:#64748b; margin-bottom:0.25rem;">No Appointments Found</h4>
+                                <p class="text-muted" style="font-size:0.85rem;">Try adjusting your search or filter criteria.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if appointments.pages > 1 %}
+        <div class="pagination" style="margin-top:1.5rem;">
+            {% if appointments.has_prev %}
+                <a href="?page={{ appointments.prev_num }}&search={{ request.args.get('search', '') }}&status={{ request.args.get('status', '') }}" class="btn btn-sm btn-outline">&laquo; Prev</a>
+            {% else %}
+                <span class="btn btn-sm btn-outline disabled" style="opacity:0.4; pointer-events:none;">&laquo; Prev</span>
+            {% endif %}
+            <span class="page-info">Page {{ appointments.page }} of {{ appointments.pages }}</span>
+            {% if appointments.has_next %}
+                <a href="?page={{ appointments.next_num }}&search={{ request.args.get('search', '') }}&status={{ request.args.get('status', '') }}" class="btn btn-sm btn-outline">Next &raquo;</a>
+            {% else %}
+                <span class="btn btn-sm btn-outline disabled" style="opacity:0.4; pointer-events:none;">Next &raquo;</span>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

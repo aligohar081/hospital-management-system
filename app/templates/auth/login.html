@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block auth_content %}
+<div class="auth-container">
+    <div class="auth-card animate-fade-in">
+        <!-- Left decorative panel -->
+        <div class="auth-brand-panel">
+            <div class="brand-content">
+                <div class="brand-icon-wrapper">
+                    <i class="fas fa-heartbeat fa-3x"></i>
+                </div>
+                <h2>Welcome Back</h2>
+                <p>Your health management hub — secure, efficient, and always ready.</p>
+                <div class="brand-features">
+                    <div class="brand-feature-item">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Secure Access</span>
+                    </div>
+                    <div class="brand-feature-item">
+                        <i class="fas fa-clock"></i>
+                        <span>24/7 Available</span>
+                    </div>
+                    <div class="brand-feature-item">
+                        <i class="fas fa-users"></i>
+                        <span>Multi-Role Support</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right form panel -->
+        <div class="auth-form-panel">
+            <div class="auth-header">
+                <div class="auth-logo">
+                    <i class="fas fa-hospital"></i>
+                </div>
+                <h1>Sign In</h1>
+                <p class="auth-subtitle">Access your hospital dashboard</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} animate-slide-down">
+                        <div class="alert-icon">
+                            {% if category == 'success' %}
+                                <i class="fas fa-check-circle"></i>
+                            {% elif category == 'danger' or category == 'error' %}
+                                <i class="fas fa-exclamation-circle"></i>
+                            {% elif category == 'warning' %}
+                                <i class="fas fa-exclamation-triangle"></i>
+                            {% else %}
+                                <i class="fas fa-info-circle"></i>
+                            {% endif %}
+                        </div>
+                        <span class="alert-text">{{ message }}</span>
+                        <button class="alert-close" onclick="this.parentElement.remove()" aria-label="Close">&times;</button>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('auth.login') }}" class="auth-form" id="loginForm" novalidate>
+                <div class="form-group">
+                    <label for="username"><i class="fas fa-user"></i> Username</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="username" name="username" required placeholder="Enter your username" autocomplete="username" autofocus>
+                        <span class="input-focus-border"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password"><i class="fas fa-lock"></i> Password</label>
+                    <div class="input-wrapper password-wrapper">
+                        <input type="password" id="password" name="password" required placeholder="Enter your password" autocomplete="current-password">
+                        <button type="button" class="password-toggle" onclick="togglePassword('password', this)" aria-label="Toggle password visibility">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <span class="input-focus-border"></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-login" id="loginBtn">
+                    <span class="btn-text"><i class="fas fa-sign-in-alt"></i> Sign In</span>
+                    <span class="btn-loader" style="display:none;"><i class="fas fa-spinner fa-spin"></i> Signing in...</span>
+                </button>
+            </form>
+
+            <div class="auth-divider">
+                <span>New here? Register as</span>
+            </div>
+
+            <div class="auth-footer">
+                <a href="{{ url_for('auth.register_doctor') }}" class="btn btn-outline btn-role">
+                    <div class="role-icon"><i class="fas fa-user-md"></i></div>
+                    <div class="role-info">
+                        <strong>Doctor</strong>
+                        <small>Medical professional</small>
+                    </div>
+                </a>
+                <a href="{{ url_for('auth.register_receptionist') }}" class="btn btn-outline btn-role">
+                    <div class="role-icon"><i class="fas fa-user-nurse"></i></div>
+                    <div class="role-info">
+                        <strong>Receptionist</strong>
+                        <small>Front desk staff</small>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePassword(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const icon = btn.querySelector('i');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+    }
+}
+
+document.getElementById('loginForm').addEventListener('submit', function(e) {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value.trim();
+
+    if (!username || !password) {
+        e.preventDefault();
+        return;
+    }
+
+    const btn = document.getElementById('loginBtn');
+    btn.querySelector('.btn-text').style.display = 'none';
+    btn.querySelector('.btn-loader').style.display = 'inline-flex';
+    btn.disabled = true;
+});
+
+// Auto-dismiss alerts after 5 seconds
+document.querySelectorAll('.alert').forEach(function(alert) {
+    setTimeout(function() {
+        alert.style.opacity = '0';
+        alert.style.transform = 'translateY(-10px)';
+        setTimeout(function() { alert.remove(); }, 300);
+    }, 5000);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}All Bills{% endblock %}
+{% block page_title %}All Bills{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-file-invoice-dollar"></i> Bills</h3>
+        <div class="card-actions">
+            <form method="GET" class="search-form" style="display:inline-flex; gap:0.5rem; align-items:center;">
+                <input type="text" name="search" placeholder="Search patient..." value="{{ request.args.get('search', '') }}" class="search-input">
+                <select name="status" class="search-input" style="width:auto;">
+                    <option value="">All Statuses</option>
+                    <option value="Paid" {{ 'selected' if request.args.get('status') == 'Paid' }}>Paid</option>
+                    <option value="Unpaid" {{ 'selected' if request.args.get('status') == 'Unpaid' }}>Unpaid</option>
+                </select>
+                <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-search"></i></button>
+            </form>
+            <a href="{{ url_for('admin.export_bills') }}" class="btn btn-sm btn-outline" title="Export to CSV">
+                <i class="fas fa-download"></i> Export CSV
+            </a>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if bills.items %}
+        <p class="text-muted" style="margin-bottom:1rem; font-size:0.85rem;">
+            Showing {{ bills.items|length }} of {{ bills.total }} bills
+        </p>
+        {% endif %}
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient</th>
+                        <th style="text-align:right;">Amount</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in bills.items %}
+                    <tr class="table-row-hover">
+                        <td><span class="text-muted">#{{ b.id }}</span></td>
+                        <td>
+                            <div class="user-cell">
+                                <i class="fas fa-user-circle" style="color:var(--primary); margin-right:0.4rem;"></i>
+                                <strong>{{ b.patient.name }}</strong>
+                            </div>
+                        </td>
+                        <td style="text-align:right; font-weight:600; font-family:'Courier New', monospace;">
+                            ${{ "%.2f"|format(b.amount) }}
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ 'completed' if b.status == 'Paid' else 'pending' }}">
+                                {% if b.status == 'Paid' %}
+                                    <i class="fas fa-check-circle"></i>
+                                {% else %}
+                                    <i class="fas fa-hourglass-half"></i>
+                                {% endif %}
+                                {{ b.status }}
+                            </span>
+                        </td>
+                        <td>{{ b.date.strftime('%b %d, %Y') }}</td>
+                        <td>
+                            {% if b.description %}
+                                <span title="{{ b.description }}" style="cursor:help;">
+                                    {{ b.description[:40] }}{% if b.description|length > 40 %}…{% endif %}
+                                </span>
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                    {% if not bills.items %}
+                    <tr>
+                        <td colspan="6" class="text-center" style="padding:3rem 1rem;">
+                            <div class="empty-state">
+                                <i class="fas fa-receipt" style="font-size:2.5rem; color:#cbd5e1; margin-bottom:0.75rem;"></i>
+                                <h4 style="color:#64748b; margin-bottom:0.25rem;">No Bills Found</h4>
+                                <p class="text-muted" style="font-size:0.85rem;">Try adjusting your search or filter criteria.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if bills.pages > 1 %}
+        <div class="pagination" style="margin-top:1.5rem;">
+            {% if bills.has_prev %}
+                <a href="?page={{ bills.prev_num }}&search={{ request.args.get('search', '') }}&status={{ request.args.get('status', '') }}" class="btn btn-sm btn-outline">&laquo; Prev</a>
+            {% else %}
+                <span class="btn btn-sm btn-outline disabled" style="opacity:0.4; pointer-events:none;">&laquo; Prev</span>
+            {% endif %}
+            <span class="page-info">Page {{ bills.page }} of {{ bills.pages }}</span>
+            {% if bills.has_next %}
+                <a href="?page={{ bills.next_num }}&search={{ request.args.get('search', '') }}&status={{ request.args.get('status', '') }}" class="btn btn-sm btn-outline">Next &raquo;</a>
+            {% else %}
+                <span class="btn btn-sm btn-outline disabled" style="opacity:0.4; pointer-events:none;">Next &raquo;</span>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

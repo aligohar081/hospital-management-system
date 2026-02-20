@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% block title %}Manage Doctors{% endblock %}
+{% block page_title %}Manage Doctors{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-user-md"></i> Doctors</h3>
+        <div class="card-actions">
+            <form method="GET" class="search-form" style="display:inline-flex; gap:0.5rem; align-items:center;">
+                <input type="text" name="search" placeholder="Search by name, email, specialization..." value="{{ search }}" class="search-input">
+                <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-search"></i></button>
+                {% if search %}
+                    <a href="{{ request.path }}" class="btn btn-sm btn-outline" title="Clear search"><i class="fas fa-times"></i></a>
+                {% endif %}
+            </form>
+            <button class="btn btn-sm btn-primary" onclick="openModal('addDoctorModal')">
+                <i class="fas fa-plus"></i> Add Doctor
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if doctors.items %}
+        <p class="text-muted" style="margin-bottom:1rem; font-size:0.85rem;">
+            Showing {{ doctors.items|length }} of {{ doctors.total }} doctors
+            {% if search %} matching "<strong>{{ search }}</strong>"{% endif %}
+        </p>
+        {% endif %}
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Doctor</th>
+                        <th>Email</th>
+                        <th>Specialization</th>
+                        <th>Phone</th>
+                        <th style="text-align:center;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doctor in doctors.items %}
+                    <tr class="table-row-hover">
+                        <td><span class="text-muted">#{{ doctor.id }}</span></td>
+                        <td>
+                            <div class="user-cell">
+                                <img src="{{ url_for('static', filename='uploads/' + doctor.user.profile_image) }}"
+                                     class="table-avatar"
+                                     alt="Dr. {{ doctor.user.username }}"
+                                     onerror="this.src='{{ url_for('static', filename='images/default_avatar.png') }}'">
+                                <div>
+                                    <strong>Dr. {{ doctor.user.username }}</strong><br>
+                                    <small class="text-muted">{{ doctor.specialization }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <a href="mailto:{{ doctor.user.email }}" style="color:inherit; text-decoration:none;" title="Send email">
+                                <i class="fas fa-envelope" style="color:#94a3b8; margin-right:0.3rem; font-size:0.8rem;"></i>
+                                {{ doctor.user.email }}
+                            </a>
+                        </td>
+                        <td>
+                            <span style="background:#ede9fe; color:#7c3aed; padding:0.2rem 0.6rem; border-radius:999px; font-size:0.8rem; font-weight:500;">
+                                {{ doctor.specialization }}
+                            </span>
+                        </td>
+                        <td>
+                            <i class="fas fa-phone" style="color:#94a3b8; margin-right:0.3rem; font-size:0.8rem;"></i>
+                            {{ doctor.phone }}
+                        </td>
+                        <td style="text-align:center;">
+                            <div style="display:inline-flex; gap:0.4rem;">
+                                <button class="btn btn-xs btn-warning" title="Edit doctor"
+                                        onclick="openEditDoctor({{ doctor.id }}, '{{ doctor.user.email }}', '{{ doctor.specialization }}', '{{ doctor.phone }}')">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <form method="POST" action="{{ url_for('admin.delete_doctor', doctor_id=doctor.id) }}" style="display:inline"
+                                      onsubmit="return confirm('Are you sure you want to delete Dr. {{ doctor.user.username }}? This cannot be undone.')">
+                                    <button type="submit" class="btn btn-xs btn-danger" title="Delete doctor"><i class="fas fa-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% if not doctors.items %}
+                    <tr>
+                        <td colspan="6" class="text-center" style="padding:3rem 1rem;">
+                            <div class="empty-state">
+                                <i class="fas fa-user-md" style="font-size:2.5rem; color:#cbd5e1; margin-bottom:0.75rem;"></i>
+                                <h4 style="color:#64748b; margin-bottom:0.25rem;">No Doctors Found</h4>
+                                <p class="text-muted" style="font-size:0.85rem;">
+                                    {% if search %}No results for "<strong>{{ search }}</strong>". Try a different search.
+                                    {% else %}Get started by adding your first doctor.{% endif %}
+                                </p>
+                                {% if not search %}
+                                <button class="btn btn-sm btn-primary" style="margin-top:0.75rem;" onclick="openModal('addDoctorModal')">
+                                    <i class="fas fa-plus"></i> Add Doctor
+                                </button>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if doctors.pages > 1 %}
+        <div class="pagination" style="margin-top:1.5rem;">
+            {% if doctors.has_prev %}
+                <a href="?page={{ doctors.prev_num }}&search={{ search }}" class="btn btn-sm btn-outline">&laquo; Prev</a>
+            {% else %}
+                <span class="btn btn-sm btn-outline disabled" style="opacity:0.4; pointer-events:none;">&laquo; Prev</span>
+            {% endif %}
+            <span class="page-info">Page {{ doctors.page }} of {{ doctors.pages }}</span>
+            {% if doctors.has_next %}
+                <a href="?page={{ doctors.next_num }}&search={{ search }}" class="btn btn-sm btn-outline">Next &raquo;</a>
+            {% else %}
+                <span class="btn btn-sm btn-outline disabled" style="opacity:0.4; pointer-events:none;">Next &raquo;</span>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Add Doctor Modal -->
+<div class="modal-overlay" id="addDoctorModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3><i class="fas fa-user-plus" style="margin-right:0.5rem;"></i> Add New Doctor</h3>
+            <button class="modal-close" onclick="closeModal('addDoctorModal')" aria-label="Close">&times;</button>
+        </div>
+        <form method="POST" action="{{ url_for('admin.add_doctor') }}" enctype="multipart/form-data">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label><i class="fas fa-user" style="margin-right:0.3rem; color:#94a3b8;"></i> Username</label>
+                    <input type="text" name="username" required minlength="3" placeholder="e.g. john_smith">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-envelope" style="margin-right:0.3rem; color:#94a3b8;"></i> Email</label>
+                    <input type="email" name="email" required placeholder="doctor@clinic.com">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-lock" style="margin-right:0.3rem; color:#94a3b8;"></i> Password</label>
+                    <input type="password" name="password" required minlength="6" placeholder="Minimum 6 characters">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-stethoscope" style="margin-right:0.3rem; color:#94a3b8;"></i> Specialization</label>
+                    <input type="text" name="specialization" required placeholder="e.g. Cardiology">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-phone" style="margin-right:0.3rem; color:#94a3b8;"></i> Phone</label>
+                    <input type="tel" name="phone" required placeholder="+1 (555) 000-0000">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-camera" style="margin-right:0.3rem; color:#94a3b8;"></i> Profile Picture <small class="text-muted">(optional)</small></label>
+                    <input type="file" name="profile_image" accept=".jpg,.jpeg,.png">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeModal('addDoctorModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Add Doctor</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Doctor Modal -->
+<div class="modal-overlay" id="editDoctorModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3><i class="fas fa-edit" style="margin-right:0.5rem;"></i> Edit Doctor</h3>
+            <button class="modal-close" onclick="closeModal('editDoctorModal')" aria-label="Close">&times;</button>
+        </div>
+        <form method="POST" id="editDoctorForm">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label><i class="fas fa-envelope" style="margin-right:0.3rem; color:#94a3b8;"></i> Email</label>
+                    <input type="email" name="email" id="editDoctorEmail" required>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-stethoscope" style="margin-right:0.3rem; color:#94a3b8;"></i> Specialization</label>
+                    <input type="text" name="specialization" id="editDoctorSpec" required>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-phone" style="margin-right:0.3rem; color:#94a3b8;"></i> Phone</label>
+                    <input type="tel" name="phone" id="editDoctorPhone" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeModal('editDoctorModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function openEditDoctor(id, email, spec, phone) {
+    document.getElementById('editDoctorEmail').value = email;
+    document.getElementById('editDoctorSpec').value = spec;
+    document.getElementById('editDoctorPhone').value = phone;
+    document.getElementById('editDoctorForm').action = '/admin/doctors/edit/' + id;
+    openModal('editDoctorModal');
+}
+</script>
+{% endblock %}

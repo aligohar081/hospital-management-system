@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Doctor Profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="profile-page">
+    <!-- Profile Main Card -->
+    <div class="profile-card-modern">
+        <!-- Profile Cover -->
+        <div class="profile-cover profile-cover-doctor">
+            <div class="profile-cover-overlay"></div>
+            <div class="profile-cover-content">
+                <div class="profile-avatar-wrapper">
+                    <img src="{{ url_for('static', filename='uploads/' + current_user.profile_image) }}"
+                         class="profile-avatar-lg"
+                         alt="Dr. {{ current_user.username }}"
+                         onerror="this.src='{{ url_for('static', filename='images/default_avatar.png') }}'">
+                    <span class="profile-avatar-badge">
+                        <i class="fas fa-stethoscope"></i>
+                    </span>
+                </div>
+                <h2 class="profile-name">Dr. {{ current_user.username }}</h2>
+                <span class="profile-role-badge badge-doctor">
+                    <i class="fas fa-user-md"></i> Doctor
+                </span>
+            </div>
+        </div>
+
+        <!-- Profile Details -->
+        <div class="profile-body">
+            <div class="profile-section">
+                <h4 class="profile-section-title">
+                    <i class="fas fa-id-card"></i> Personal Information
+                </h4>
+                <div class="profile-info-grid">
+                    <div class="profile-info-item">
+                        <div class="profile-info-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div class="profile-info-content">
+                            <span class="profile-info-label">Email Address</span>
+                            <span class="profile-info-value">{{ current_user.email }}</span>
+                        </div>
+                    </div>
+
+                    <div class="profile-info-item">
+                        <div class="profile-info-icon">
+                            <i class="fas fa-stethoscope"></i>
+                        </div>
+                        <div class="profile-info-content">
+                            <span class="profile-info-label">Specialization</span>
+                            <span class="profile-info-value">{{ doctor.specialization }}</span>
+                        </div>
+                    </div>
+
+                    <div class="profile-info-item">
+                        <div class="profile-info-icon">
+                            <i class="fas fa-phone-alt"></i>
+                        </div>
+                        <div class="profile-info-content">
+                            <span class="profile-info-label">Phone Number</span>
+                            <span class="profile-info-value">{{ doctor.phone }}</span>
+                        </div>
+                    </div>
+
+                    <div class="profile-info-item">
+                        <div class="profile-info-icon">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <div class="profile-info-content">
+                            <span class="profile-info-label">Member Since</span>
+                            <span class="profile-info-value">{{ current_user.created_at.strftime('%B %d, %Y') }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+{% block title %}My Appointments{% endblock %}
+{% block page_title %}My Appointments{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header-banner">
+    <div class="page-header-content">
+        <div class="page-header-icon">
+            <i class="fas fa-calendar-check"></i>
+        </div>
+        <div>
+            <h2>My Appointments</h2>
+            <p class="page-header-subtitle">View and manage all your scheduled appointments</p>
+        </div>
+    </div>
+</div>
+
+<!-- Appointments Card -->
+<div class="card card-has-table">
+    <div class="card-header">
+        <div class="card-header-title">
+            <i class="fas fa-list-ul"></i>
+            <h3>Appointments List</h3>
+        </div>
+        <div class="card-header-actions">
+            <form method="GET" class="filter-form">
+                <div class="select-wrapper">
+                    <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">All Status</option>
+                        <option value="Pending" {{ 'selected' if status_filter == 'Pending' }}>
+                            🕐 Pending
+                        </option>
+                        <option value="Completed" {{ 'selected' if status_filter == 'Completed' }}>
+                            ✅ Completed
+                        </option>
+                        <option value="Cancelled" {{ 'selected' if status_filter == 'Cancelled' }}>
+                            ❌ Cancelled
+                        </option>
+                    </select>
+                    <i class="fas fa-chevron-down select-icon"></i>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="card-body no-padding">
+        <div class="table-responsive">
+            <table class="data-table data-table-hoverable">
+                <thead>
+                    <tr>
+                        <th class="th-narrow">ID</th>
+                        <th>Patient</th>
+                        <th>Date & Time</th>
+                        <th>Status</th>
+                        <th>Notes</th>
+                        <th class="th-actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in appointments.items %}
+                    <tr class="table-row-animated">
+                        <td>
+                            <span class="text-id">#{{ a.id }}</span>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('doctor.patient_history', patient_id=a.patient.id) }}" class="patient-link">
+                                <div class="patient-avatar-sm">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <span>{{ a.patient.name }}</span>
+                            </a>
+                        </td>
+                        <td>
+                            <div class="date-cell">
+                                <span class="date-primary">{{ a.date.strftime('%b %d, %Y') }}</span>
+                                <span class="date-secondary">{{ a.date.strftime('%I:%M %p') }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ a.status|lower }}">
+                                {% if a.status == 'Pending' %}
+                                    <i class="fas fa-clock"></i>
+                                {% elif a.status == 'Completed' %}
+                                    <i class="fas fa-check-circle"></i>
+                                {% elif a.status == 'Cancelled' %}
+                                    <i class="fas fa-times-circle"></i>
+                                {% endif %}
+                                {{ a.status }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="notes-preview" title="{{ a.notes or 'No notes' }}">
+                                {{ a.notes|truncate(30) if a.notes else '—' }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-icon btn-icon-primary tooltip-trigger"
+                                        onclick="openUpdateModal({{ a.id }}, '{{ a.status }}', '{{ a.notes|default('', true)|e }}')"
+                                        data-tooltip="Update Appointment">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-icon btn-icon-success tooltip-trigger"
+                                        onclick="openPrescribeModal({{ a.id }}, '{{ a.prescription.notes|default('', true)|e if a.prescription else '' }}', '{{ a.prescription.medicines|default('', true)|e if a.prescription else '' }}')"
+                                        data-tooltip="Prescribe">
+                                    <i class="fas fa-prescription-bottle-alt"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                    {% if not appointments.items %}
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">
+                                    <i class="fas fa-calendar-times"></i>
+                                </div>
+                                <h4>No Appointments Found</h4>
+                                <p>There are no appointments matching your filter criteria.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if appointments.pages > 1 %}
+        <div class="pagination-wrapper">
+            <div class="pagination">
+                {% if appointments.has_prev %}
+                <a href="?page={{ appointments.prev_num }}&status={{ status_filter }}" class="pagination-btn pagination-prev">
+                    <i class="fas fa-chevron-left"></i>
+                    <span>Previous</span>
+                </a>
+                {% else %}
+                <span class="pagination-btn pagination-prev disabled">
+                    <i class="fas fa-chevron-left"></i>
+                    <span>Previous</span>
+                </span>
+                {% endif %}
+
+                <div class="pagination-pages">
+                    {% for p in range(1, appointments.pages + 1) %}
+                        {% if p == appointments.page %}
+                            <span class="pagination-page active">{{ p }}</span>
+                        {% elif p <= 3 or p > appointments.pages - 3 or (p >= appointments.page - 1 and p <= appointments.page + 1) %}
+                            <a href="?page={{ p }}&status={{ status_filter }}" class="pagination-page">{{ p }}</a>
+                        {% elif p == 4 or p == appointments.pages - 3 %}
+                            <span class="pagination-ellipsis">...</span>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                {% if appointments.has_next %}
+                <a href="?page={{ appointments.next_num }}&status={{ status_filter }}" class="pagination-btn pagination-next">
+                    <span>Next</span>
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+                {% else %}
+                <span class="pagination-btn pagination-next disabled">
+                    <span>Next</span>
+                    <i class="fas fa-chevron-right"></i>
+                </span>
+                {% endif %}
+            </div>
+            <div class="pagination-info">
+                Showing page <strong>{{ appointments.page }}</strong> of <strong>{{ appointments.pages }}</strong>
+                ({{ appointments.total }} total records)
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- ===================== UPDATE APPOINTMENT MODAL ===================== -->
+<div class="modal-overlay" id="updateModal">
+    <div class="modal modal-md">
+        <div class="modal-header">
+            <div class="modal-header-title">
+                <div class="modal-icon modal-icon-primary">
+                    <i class="fas fa-edit"></i>
+                </div>
+                <h3>Update Appointment</h3>
+            </div>
+            <button class="modal-close" onclick="closeModal('updateModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <form method="POST" id="updateForm">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-info-circle"></i> Status
+                    </label>
+                    <div class="select-wrapper">
+                        <select name="status" id="updateStatus" class="form-select">
+                            <option value="Pending">🕐 Pending</option>
+                            <option value="Completed">✅ Completed</option>
+                            <option value="Cancelled">❌ Cancelled</option>
+                        </select>
+                        <i class="fas fa-chevron-down select-icon"></i>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-sticky-note"></i> Notes
+                    </label>
+                    <textarea name="notes" id="updateNotes" class="form-textarea" rows="4" placeholder="Add appointment notes..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" onclick="closeModal('updateModal')">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Update Appointment
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ===================== PRESCRIBE MODAL ===================== -->
+<div class="modal-overlay" id="prescribeModal">
+    <div class="modal modal-md">
+        <div class="modal-header">
+            <div class="modal-header-title">
+                <div class="modal-icon modal-icon-success">
+                    <i class="fas fa-prescription-bottle-alt"></i>
+                </div>
+                <h3>Add Prescription</h3>
+            </div>
+            <button class="modal-close" onclick="closeModal('prescribeModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <form method="POST" id="prescribeForm">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-notes-medical"></i> Prescription Notes
+                    </label>
+                    <textarea name="prescription_notes" id="prescNotes" class="form-textarea" rows="3" required
+                              placeholder="Describe the diagnosis and treatment plan..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-pills"></i> Medicines
+                    </label>
+                    <textarea name="medicines" id="prescMeds" class="form-textarea" rows="3" required
+                              placeholder="e.g. Paracetamol 500mg (2x daily), Amoxicillin 250mg (3x daily)"></textarea>
+                    <span class="form-hint">Separate each medicine with a comma</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" onclick="closeModal('prescribeModal')">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-save"></i> Save Prescription
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function openUpdateModal(id, status, notes) {
+    document.getElementById('updateStatus').value = status;
+    document.getElementById('updateNotes').value = notes;
+    document.getElementById('updateForm').action = '/doctor/appointments/' + id + '/update';
+    openModal('updateModal');
+}
+
+function openPrescribeModal(id, notes, meds) {
+    document.getElementById('prescNotes').value = notes;
+    document.getElementById('prescMeds').value = meds;
+    document.getElementById('prescribeForm').action = '/doctor/appointments/' + id + '/prescribe';
+    openModal('prescribeModal');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+{% block title %}Doctor Registration{% endblock %}
+
+{% block auth_content %}
+<div class="auth-container">
+    <div class="auth-card auth-card-wide animate-fade-in">
+        <!-- Left decorative panel -->
+        <div class="auth-brand-panel brand-doctor">
+            <div class="brand-content">
+                <div class="brand-icon-wrapper">
+                    <i class="fas fa-user-md fa-3x"></i>
+                </div>
+                <h2>Join Our Medical Team</h2>
+                <p>Register as a doctor and start managing your patients efficiently.</p>
+                <div class="brand-features">
+                    <div class="brand-feature-item">
+                        <i class="fas fa-notes-medical"></i>
+                        <span>Digital Prescriptions</span>
+                    </div>
+                    <div class="brand-feature-item">
+                        <i class="fas fa-calendar-check"></i>
+                        <span>Appointment Management</span>
+                    </div>
+                    <div class="brand-feature-item">
+                        <i class="fas fa-file-medical-alt"></i>
+                        <span>Patient Records</span>
+                    </div>
+                </div>
+                <div class="brand-note">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Your account will require admin approval before activation.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right form panel -->
+        <div class="auth-form-panel">
+            <div class="auth-header">
+                <div class="auth-logo logo-doctor">
+                    <i class="fas fa-stethoscope"></i>
+                </div>
+                <h1>Doctor Registration</h1>
+                <p class="auth-subtitle">Fill in your details to get started</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} animate-slide-down">
+                        <div class="alert-icon">
+                            {% if category == 'success' %}
+                                <i class="fas fa-check-circle"></i>
+                            {% elif category == 'danger' or category == 'error' %}
+                                <i class="fas fa-exclamation-circle"></i>
+                            {% else %}
+                                <i class="fas fa-info-circle"></i>
+                            {% endif %}
+                        </div>
+                        <span class="alert-text">{{ message }}</span>
+                        <button class="alert-close" onclick="this.parentElement.remove()" aria-label="Close">&times;</button>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Progress steps -->
+            <div class="form-progress">
+                <div class="progress-step active" data-step="1">
+                    <div class="step-circle">1</div>
+                    <span>Account</span>
+                </div>
+                <div class="progress-line"></div>
+                <div class="progress-step" data-step="2">
+                    <div class="step-circle">2</div>
+                    <span>Professional</span>
+                </div>
+                <div class="progress-line"></div>
+                <div class="progress-step" data-step="3">
+                    <div class="step-circle">3</div>
+                    <span>Profile</span>
+                </div>
+            </div>
+
+            <form method="POST" enctype="multipart/form-data" class="auth-form" id="registerDoctorForm" novalidate>
+                <!-- Step 1: Account Info -->
+                <div class="form-step active" id="step1">
+                    <div class="form-group">
+                        <label for="username"><i class="fas fa-user"></i> Username</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="username" name="username" required minlength="3" placeholder="Choose a username (min 3 chars)" autofocus>
+                            <span class="input-focus-border"></span>
+                        </div>
+                        <small class="form-hint">Minimum 3 characters, alphanumeric</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="email"><i class="fas fa-envelope"></i> Email</label>
+                        <div class="input-wrapper">
+                            <input type="email" id="email" name="email" required placeholder="your.email@example.com">
+                            <span class="input-focus-border"></span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="password"><i class="fas fa-lock"></i> Password</label>
+                        <div class="input-wrapper password-wrapper">
+                            <input type="password" id="password" name="password" required minlength="6" placeholder="Min 6 characters">
+                            <button type="button" class="password-toggle" onclick="togglePassword('password', this)" aria-label="Toggle password">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <span class="input-focus-border"></span>
+                        </div>
+                        <div class="password-strength" id="passwordStrength">
+                            <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+                            <small id="strengthText">Enter a password</small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-block" onclick="nextStep(2)">
+                        Continue <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+
+                <!-- Step 2: Professional Info -->
+                <div class="form-step" id="step2">
+                    <div class="form-group">
+                        <label for="specialization"><i class="fas fa-stethoscope"></i> Specialization</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="specialization" name="specialization" required placeholder="e.g., Cardiology, Neurology" list="specList">
+                            <datalist id="specList">
+                                <option value="General Medicine">
+                                <option value="Cardiology">
+                                <option value="Neurology">
+                                <option value="Orthopedics">
+                                <option value="Pediatrics">
+                                <option value="Dermatology">
+                                <option value="Ophthalmology">
+                                <option value="ENT">
+                                <option value="Psychiatry">
+                                <option value="Gynecology">
+                                <option value="Urology">
+                                <option value="Oncology">
+                                <option value="Radiology">
+                                <option value="Anesthesiology">
+                                <option value="Pathology">
+                            </datalist>
+                            <span class="input-focus-border"></span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone"><i class="fas fa-phone"></i> Phone Number</label>
+                        <div class="input-wrapper">
+                            <input type="tel" id="phone" name="phone" required placeholder="e.g., +1 234 567 8900">
+                            <span class="input-focus-border"></span>
+                        </div>
+                    </div>
+                    <div class="form-step-buttons">
+                        <button type="button" class="btn btn-outline btn-back" onclick="prevStep(1)">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <button type="button" class="btn btn-primary" onclick="nextStep(3)">
+                            Continue <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Profile Picture -->
+                <div class="form-step" id="step3">
+                    <div class="form-group">
+                        <label><i class="fas fa-camera"></i> Profile Picture</label>
+                        <div class="file-upload-area" id="dropZone">
+                            <div class="file-upload-content" id="uploadContent">
+                                <div class="upload-preview" id="imagePreview" style="display:none;">
+                                    <img id="previewImg" src="" alt="Preview">
+                                    <button type="button" class="preview-remove" onclick="removeImage()" aria-label="Remove image">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                                <div class="upload-placeholder" id="uploadPlaceholder">
+                                    <i class="fas fa-cloud-upload-alt fa-2x"></i>
+                                    <p>Drag & drop your photo here</p>
+                                    <span>or</span>
+                                    <label for="profile_image" class="btn btn-outline btn-sm">Browse Files</label>
+                                    <small>JPG, PNG — Max 2MB</small>
+                                </div>
+                            </div>
+                            <input type="file" id="profile_image" name="profile_image" accept=".jpg,.jpeg,.png" hidden onchange="previewFile(this)">
+                        </div>
+                    </div>
+                    <div class="form-step-buttons">
+                        <button type="button" class="btn btn-outline btn-back" onclick="prevStep(2)">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            <span class="btn-text"><i class="fas fa-user-plus"></i> Create Account</span>
+                            <span class="btn-loader" style="display:none;"><i class="fas fa-spinner fa-spin"></i> Registering...</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="auth-footer-link">
+                <a href="{{ url_for('auth.login') }}"><i class="fas fa-arrow-left"></i> Back to Login</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePassword(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const icon = btn.querySelector('i');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+    }
+}
+
+// Step navigation
+function nextStep(step) {
+    const currentStep = step - 1;
+    const currentEl = document.getElementById('step' + currentStep);
+    const inputs = currentEl.querySelectorAll('input[required]');
+    let valid = true;
+
+    inputs.forEach(function(input) {
+        if (!input.value.trim()) {
+            input.classList.add('input-error');
+            valid = false;
+        } else {
+            input.classList.remove('input-error');
+        }
+        if (input.type === 'email' && input.value && !input.value.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
+            input.classList.add('input-error');
+            valid = false;
+        }
+    });
+
+    if (!valid) return;
+
+    document.querySelectorAll('.form-step').forEach(function(el) { el.classList.remove('active'); });
+    document.getElementById('step' + step).classList.add('active');
+
+    document.querySelectorAll('.progress-step').forEach(function(el) {
+        const s = parseInt(el.dataset.step);
+        el.classList.toggle('active', s <= step);
+        el.classList.toggle('completed', s < step);
+    });
+}
+
+function prevStep(step) {
+    document.querySelectorAll('.form-step').forEach(function(el) { el.classList.remove('active'); });
+    document.getElementById('step' + step).classList.add('active');
+
+    document.querySelectorAll('.progress-step').forEach(function(el) {
+        const s = parseInt(el.dataset.step);
+        el.classList.toggle('active', s <= step);
+        el.classList.toggle('completed', s < step);
+    });
+}
+
+// Password strength
+document.getElementById('password').addEventListener('input', function() {
+    const val = this.value;
+    const fill = document.getElementById('strengthFill');
+    const text = document.getElementById('strengthText');
+    let strength = 0;
+
+    if (val.length >= 6) strength++;
+    if (val.length >= 10) strength++;
+    if (/[A-Z]/.test(val)) strength++;
+    if (/[0-9]/.test(val)) strength++;
+    if (/[^A-Za-z0-9]/.test(val)) strength++;
+
+    const levels = [
+        { width: '0%', color: '#e0e0e0', label: 'Enter a password' },
+        { width: '20%', color: '#e74c3c', label: 'Very weak' },
+        { width: '40%', color: '#e67e22', label: 'Weak' },
+        { width: '60%', color: '#f1c40f', label: 'Fair' },
+        { width: '80%', color: '#27ae60', label: 'Strong' },
+        { width: '100%', color: '#00b894', label: 'Very strong' }
+    ];
+
+    fill.style.width = levels[strength].width;
+    fill.style.background = levels[strength].color;
+    text.textContent = levels[strength].label;
+});
+
+// File upload preview
+function previewFile(input) {
+    const file = input.files[0];
+    if (!file) return;
+
+    if (file.size > 2 * 1024 * 1024) {
+        alert('File size must be less than 2MB');
+        input.value = '';
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        document.getElementById('previewImg').src = e.target.result;
+        document.getElementById('imagePreview').style.display = 'flex';
+        document.getElementById('uploadPlaceholder').style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+}
+
+function removeImage() {
+    document.getElementById('profile_image').value = '';
+    document.getElementById('imagePreview').style.display = 'none';
+    document.getElementById('uploadPlaceholder').style.display = 'flex';
+}
+
+// Drag and drop
+const dropZone = document.getElementById('dropZone');
+['dragenter','dragover'].forEach(function(evt) {
+    dropZone.addEventListener(evt, function(e) {
+        e.preventDefault();
+        dropZone.classList.add('drag-over');
+    });
+});
+['dragleave','drop'].forEach(function(evt) {
+    dropZone.addEventListener(evt, function(e) {
+        e.preventDefault();
+        dropZone.classList.remove('drag-over');
+    });
+});
+dropZone.addEventListener('drop', function(e) {
+    const file = e.dataTransfer.files[0];
+    if (file && (file.type === 'image/jpeg' || file.type === 'image/png')) {
+        document.getElementById('profile_image').files = e.dataTransfer.files;
+        previewFile(document.getElementById('profile_image'));
+    }
+});
+
+// Submit loading
+document.getElementById('registerDoctorForm').addEventListener('submit', function() {
+    const btn = document.getElementById('submitBtn');
+    btn.querySelector('.btn-text').style.display = 'none';
+    btn.querySelector('.btn-loader').style.display = 'inline-flex';
+    btn.disabled = true;
+});
+
+// Auto-dismiss alerts
+document.querySelectorAll('.alert').forEach(function(alert) {
+    setTimeout(function() {
+        alert.style.opacity = '0';
+        alert.style.transform = 'translateY(-10px)';
+        setTimeout(function() { alert.remove(); }, 300);
+    }, 5000);
+});
+</script>
+{% endblock %}

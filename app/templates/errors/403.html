@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>403 - Access Denied</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    <div class="error-page">
+        <div class="error-content">
+            <i class="fas fa-shield-alt fa-5x" style="color: #ef4444; margin-bottom: 24px;"></i>
+            <h1 class="error-code">403</h1>
+            <h2>Access Denied</h2>
+            <p>You don't have permission to access this page.</p>
+            <a href="{{ url_for('auth.index') }}" class="btn btn-primary">
+                <i class="fas fa-home"></i> Go to Dashboard
+            </a>
+        </div>
+    </div>
+</body>
+</html>

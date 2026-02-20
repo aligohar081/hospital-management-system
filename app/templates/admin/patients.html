@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}All Patients{% endblock %}
+{% block page_title %}All Patients{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-users"></i> Patients</h3>
+        <div class="card-actions">
+            <form method="GET" class="search-form" style="display:inline-flex; gap:0.5rem; align-items:center;">
+                <input type="text" name="search" placeholder="Search by name, phone, address..." value="{{ search }}" class="search-input">
+                <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-search"></i></button>
+                {% if search %}
+                    <a href="{{ request.path }}" class="btn btn-sm btn-outline" title="Clear search"><i class="fas fa-times"></i></a>
+                {% endif %}
+            </form>
+            <a href="{{ url_for('admin.export_patients') }}" class="btn btn-sm btn-outline" title="Export to CSV">
+                <i class="fas fa-download"></i> Export CSV
+            </a>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if patients.items %}
+        <p class="text-muted" style="margin-bottom:1rem; font-size:0.85rem;">
+            Showing {{ patients.items|length }} of {{ patients.total }} patients
+            {% if search %} matching "<strong>{{ search }}</strong>"{% endif %}
+        </p>
+        {% endif %}
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient</th>
+                        <th>Age</th>
+                        <th>Gender</th>
+                        <th>Phone</th>
+                        <th>Address</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in patients.items %}
+                    <tr class="table-row-hover">
+                        <td><span class="text-muted">#{{ p.id }}</span></td>
+                        <td>
+                            <div class="user-cell">
+                                <div style="width:32px; height:32px; border-radius:50%; background:{{ ['#dbeafe','#dcfce7','#fce7f3','#e0e7ff','#fef3c7']|random }}; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:0.8rem; color:#475569; flex-shrink:0;">
+                                    {{ p.name[0]|upper }}
+                                </div>
+                                <strong>{{ p.name }}</strong>
+                            </div>
+                        </td>
+                        <td>{{ p.age }} <small class="text-muted">yrs</small></td>
+                        <td>
+                            {% if p.gender|lower == 'male' %}
+                                <span style="color:#3b82f6;"><i class="fas fa-mars"></i></span>
+                            {% elif p.gender|lower == 'female' %}
+                                <span style="color:#ec4899;"><i class="fas fa-venus"></i></span>
+                            {% else %}
+                                <span style="color:#8b5cf6;"><i class="fas fa-genderless"></i></span>
+                            {% endif %}
+                            {{ p.gender }}
+                        </td>
+                        <td>
+                            <i class="fas fa-phone" style="color:#94a3b8; margin-right:0.3rem; font-size:0.8rem;"></i>
+                            {{ p.phone }}
+                        </td>
+                        <td>
+                            {% if p.address %}
+                                <span title="{{ p.address }}" style="cursor:help;">
+                                    <i class="fas fa-map-marker-alt" style="color:#94a3b8; margin-right:0.3rem; font-size:0.8rem;"></i>
+                                    {{ p.address[:35] }}{% if p.address|length > 35 %}…{% endif %}
+                                </span>
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                    {% if not patients.items %}
+                    <tr>
+                        <td colspan="6" class="text-center" style="padding:3rem 1rem;">
+                            <div class="empty-state">
+                                <i class="fas fa-users" style="font-size:2.5rem; color:#cbd5e1; margin-bottom:0.75rem;"></i>
+                                <h4 style="color:#64748b; margin-bottom:0.25rem;">No Patients Found</h4>
+                                <p class="text-muted" style="font-size:0.85rem;">
+                                    {% if search %}No results for "<strong>{{ search }}</strong>". Try a different search.
+                                    {% else %}Patient records will appear here once added.{% endif %}
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if patients.pages > 1 %}
+        <div class="pagination" style="margin-top:1.5rem;">
+            {% if patients.has_prev %}
+                <a href="?page={{ patients.prev_num }}&search={{ search }}" class="btn btn-sm btn-outline">&laquo; Prev</a>
+            {% else %}
+                <span class="btn btn-sm btn-outline disabled" style="opacity:0.4; pointer-events:none;">&laquo; Prev</span>
+            {% endif %}
+            <span class="page-info">Page {{ patients.page }} of {{ patients.pages }}</span>
+            {% if patients.has_next %}
+                <a href="?page={{ patients.next_num }}&search={{ search }}" class="btn btn-sm btn-outline">Next &raquo;</a>
+            {% else %}
+                <span class="btn btn-sm btn-outline disabled" style="opacity:0.4; pointer-events:none;">Next &raquo;</span>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

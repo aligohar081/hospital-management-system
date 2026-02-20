@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Book Appointment{% endblock %}
+{% block page_title %}Book Appointment{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header-banner">
+    <div class="page-header-content">
+        <div class="page-header-icon">
+            <i class="fas fa-calendar-plus"></i>
+        </div>
+        <div>
+            <h2>Book New Appointment</h2>
+            <p class="page-header-subtitle">Schedule an appointment for a patient with an available doctor</p>
+        </div>
+    </div>
+</div>
+
+<!-- Appointment Form Card -->
+<div class="card card-form">
+    <div class="card-header">
+        <div class="card-header-title">
+            <i class="fas fa-calendar-check"></i>
+            <h3>Appointment Details</h3>
+        </div>
+    </div>
+    <div class="card-body">
+        <form method="POST" id="appointmentForm" class="form-modern form-grid-2col">
+            <!-- Patient & Doctor Section -->
+            <div class="form-section full-width">
+                <h4 class="form-section-title">
+                    <i class="fas fa-users"></i> Patient & Doctor
+                </h4>
+            </div>
+
+            <div class="form-group">
+                <label for="patient_id" class="form-label">
+                    <i class="fas fa-user"></i> Patient
+                    <span class="required-asterisk">*</span>
+                </label>
+                <div class="input-wrapper">
+                    <select id="patient_id" name="patient_id" class="form-select" required>
+                        <option value="">Select Patient</option>
+                        {% for p in patients %}
+                        <option value="{{ p.id }}">{{ p.name }} (ID: {{ p.id }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% if not patients %}
+                <span class="form-hint form-hint-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    No patients registered yet.
+                    <a href="{{ url_for('receptionist.register_patient') }}">Register one first</a>.
+                </span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="doctor_id" class="form-label">
+                    <i class="fas fa-user-md"></i> Doctor
+                    <span class="required-asterisk">*</span>
+                </label>
+                <div class="input-wrapper">
+                    <select id="doctor_id" name="doctor_id" class="form-select" required>
+                        <option value="">Select Doctor</option>
+                        {% for d in doctors %}
+                        <option value="{{ d.id }}">Dr. {{ d.user.username }} — {{ d.specialization }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <!-- Schedule Section -->
+            <div class="form-section full-width">
+                <h4 class="form-section-title">
+                    <i class="fas fa-clock"></i> Schedule
+                </h4>
+            </div>
+
+            <div class="form-group">
+                <label for="date" class="form-label">
+                    <i class="fas fa-calendar-alt"></i> Date & Time
+                    <span class="required-asterisk">*</span>
+                </label>
+                <div class="input-wrapper">
+                    <input type="datetime-local"
+                           id="date"
+                           name="date"
+                           class="form-input"
+                           required>
+                </div>
+                <span class="form-hint">
+                    <i class="fas fa-info-circle"></i>
+                    Select a future date and time for the appointment.
+                </span>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions full-width">
+                <a href="{{ url_for('receptionist.dashboard') }}" class="btn btn-outline">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+                <button type="submit" class="btn btn-primary btn-with-icon">
+                    <i class="fas fa-calendar-check"></i> Book Appointment
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

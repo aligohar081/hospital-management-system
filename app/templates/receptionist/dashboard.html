@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block title %}Receptionist Dashboard{% endblock %}
+{% block page_title %}Receptionist Dashboard{% endblock %}
+
+{% block content %}
+<!-- Welcome Banner -->
+<div class="welcome-banner welcome-banner-receptionist">
+    <div class="welcome-banner-content">
+        <div class="welcome-banner-text">
+            <h2>Welcome back, {{ current_user.username }}! 👋</h2>
+            <p>Here's today's front desk overview. Manage patients, appointments, and billing from one place.</p>
+        </div>
+        <div class="welcome-banner-art">
+            <i class="fas fa-concierge-bell"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid stats-grid-3">
+    <div class="stat-card">
+        <div class="stat-card-inner stat-blue">
+            <div class="stat-icon-wrapper">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-info">
+                <span class="stat-number">{{ total_patients }}</span>
+                <span class="stat-label">Total Patients</span>
+            </div>
+            <div class="stat-footer">
+                <a href="{{ url_for('receptionist.register_patient') }}" class="stat-link">
+                    Register new <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-inner stat-green">
+            <div class="stat-icon-wrapper">
+                <i class="fas fa-calendar-day"></i>
+            </div>
+            <div class="stat-info">
+                <span class="stat-number">{{ today_appointments }}</span>
+                <span class="stat-label">Today's Appointments</span>
+            </div>
+            <div class="stat-footer">
+                <a href="{{ url_for('receptionist.book_appointment') }}" class="stat-link">
+                    Book appointment <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-inner stat-orange">
+            <div class="stat-icon-wrapper">
+                <i class="fas fa-file-invoice-dollar"></i>
+            </div>
+            <div class="stat-info">
+                <span class="stat-number">{{ pending_bills }}</span>
+                <span class="stat-label">Unpaid Bills</span>
+            </div>
+            <div class="stat-footer">
+                <a href="{{ url_for('receptionist.bills') }}" class="stat-link">
+                    View bills <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="quick-actions-bar">
+    <h4 class="quick-actions-title"><i class="fas fa-bolt"></i> Quick Actions</h4>
+    <div class="quick-actions-grid">
+        <a href="{{ url_for('receptionist.register_patient') }}" class="quick-action-card">
+            <div class="quick-action-icon bg-primary">
+                <i class="fas fa-user-plus"></i>
+            </div>
+            <span>Register Patient</span>
+        </a>
+        <a href="{{ url_for('receptionist.book_appointment') }}" class="quick-action-card">
+            <div class="quick-action-icon bg-success">
+                <i class="fas fa-calendar-plus"></i>
+            </div>
+            <span>Book Appointment</span>
+        </a>
+        <a href="{{ url_for('receptionist.bills') }}" class="quick-action-card">
+            <div class="quick-action-icon bg-warning">
+                <i class="fas fa-file-invoice-dollar"></i>
+            </div>
+            <span>Manage Bills</span>
+        </a>
+        <a href="{{ url_for('receptionist.profile') }}" class="quick-action-card">
+            <div class="quick-action-icon bg-info">
+                <i class="fas fa-user-cog"></i>
+            </div>
+            <span>My Profile</span>
+        </a>
+    </div>
+</div>
+
+<!-- Recently Registered Patients -->
+<div class="card card-has-table">
+    <div class="card-header">
+        <div class="card-header-title">
+            <i class="fas fa-user-plus"></i>
+            <h3>Recently Registered Patients</h3>
+        </div>
+        <div class="card-header-actions">
+            <a href="{{ url_for('receptionist.register_patient') }}" class="btn btn-sm btn-outline-primary">
+                <i class="fas fa-plus"></i> Register New
+            </a>
+        </div>
+    </div>
+    <div class="card-body no-padding">
+        <div class="table-responsive">
+            <table class="data-table data-table-hoverable">
+                <thead>
+                    <tr>
+                        <th>Patient Name</th>
+                        <th>Age</th>
+                        <th>Gender</th>
+                        <th>Phone</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in recent_patients %}
+                    <tr class="table-row-animated">
+                        <td>
+                            <div class="user-inline">
+                                <div class="user-avatar-sm">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <span class="user-inline-name">{{ p.name }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="text-secondary">{{ p.age }} yrs</span>
+                        </td>
+                        <td>
+                            <span class="gender-badge gender-{{ p.gender|lower }}">
+                                {% if p.gender == 'Male' %}
+                                    <i class="fas fa-mars"></i>
+                                {% elif p.gender == 'Female' %}
+                                    <i class="fas fa-venus"></i>
+                                {% else %}
+                                    <i class="fas fa-genderless"></i>
+                                {% endif %}
+                                {{ p.gender }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="phone-cell">
+                                <i class="fas fa-phone-alt text-muted"></i>
+                                {{ p.phone }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                    {% if not recent_patients %}
+                    <tr>
+                        <td colspan="4">
+                            <div class="empty-state empty-state-compact">
+                                <div class="empty-state-icon">
+                                    <i class="fas fa-user-plus"></i>
+                                </div>
+                                <h4>No Patients Registered Yet</h4>
+                                <p>Start by registering your first patient.</p>
+                                <a href="{{ url_for('receptionist.register_patient') }}" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-plus"></i> Register Patient
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

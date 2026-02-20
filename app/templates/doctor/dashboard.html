@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Doctor Dashboard{% endblock %}
+{% block page_title %}Doctor Dashboard{% endblock %}
+
+{% block content %}
+<!-- Welcome Banner -->
+<div class="welcome-banner welcome-banner-doctor">
+    <div class="welcome-banner-content">
+        <div class="welcome-banner-text">
+            <h2>Welcome back, Dr. {{ current_user.username }}! 👋</h2>
+            <p>Here's a summary of your practice activity. Stay on top of your appointments and patient care.</p>
+        </div>
+        <div class="welcome-banner-art">
+            <i class="fas fa-user-md"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid stats-grid-3">
+    <div class="stat-card">
+        <div class="stat-card-inner stat-blue">
+            <div class="stat-icon-wrapper">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <div class="stat-info">
+                <span class="stat-number">{{ total_appointments }}</span>
+                <span class="stat-label">Total Appointments</span>
+            </div>
+            <div class="stat-footer">
+                <a href="{{ url_for('doctor.appointments') }}" class="stat-link">
+                    View all <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-inner stat-orange">
+            <div class="stat-icon-wrapper">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-info">
+                <span class="stat-number">{{ pending }}</span>
+                <span class="stat-label">Pending</span>
+            </div>
+            <div class="stat-footer">
+                <a href="{{ url_for('doctor.appointments') }}?status=Pending" class="stat-link">
+                    View pending <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-inner stat-green">
+            <div class="stat-icon-wrapper">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-info">
+                <span class="stat-number">{{ completed }}</span>
+                <span class="stat-label">Completed</span>
+            </div>
+            <div class="stat-footer">
+                <a href="{{ url_for('doctor.appointments') }}?status=Completed" class="stat-link">
+                    View completed <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="quick-actions-bar">
+    <h4 class="quick-actions-title"><i class="fas fa-bolt"></i> Quick Actions</h4>
+    <div class="quick-actions-grid">
+        <a href="{{ url_for('doctor.appointments') }}" class="quick-action-card">
+            <div class="quick-action-icon bg-primary">
+                <i class="fas fa-calendar-alt"></i>
+            </div>
+            <span>My Appointments</span>
+        </a>
+        <a href="{{ url_for('doctor.appointments') }}?status=Pending" class="quick-action-card">
+            <div class="quick-action-icon bg-warning">
+                <i class="fas fa-hourglass-half"></i>
+            </div>
+            <span>Pending Cases</span>
+        </a>
+        <a href="{{ url_for('doctor.profile') }}" class="quick-action-card">
+            <div class="quick-action-icon bg-info">
+                <i class="fas fa-user-cog"></i>
+            </div>
+            <span>My Profile</span>
+        </a>
+    </div>
+</div>
+
+<!-- Recent Appointments Table -->
+<div class="card card-has-table">
+    <div class="card-header">
+        <div class="card-header-title">
+            <i class="fas fa-history"></i>
+            <h3>Recent Appointments</h3>
+        </div>
+        <div class="card-header-actions">
+            <a href="{{ url_for('doctor.appointments') }}" class="btn btn-sm btn-outline-primary">
+                View All <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+    <div class="card-body no-padding">
+        <div class="table-responsive">
+            <table class="data-table data-table-hoverable">
+                <thead>
+                    <tr>
+                        <th class="th-narrow">ID</th>
+                        <th>Patient</th>
+                        <th>Date & Time</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in recent %}
+                    <tr class="table-row-animated">
+                        <td><span class="text-id">#{{ a.id }}</span></td>
+                        <td>
+                            <div class="user-inline">
+                                <div class="user-inline-avatar">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <span>{{ a.patient.name }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="date-cell">
+                                <span class="date-primary">{{ a.date.strftime('%b %d, %Y') }}</span>
+                                <span class="date-secondary">{{ a.date.strftime('%I:%M %p') }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ a.status|lower }}">
+                                {% if a.status == 'Pending' %}
+                                    <i class="fas fa-clock"></i>
+                                {% elif a.status == 'Completed' %}
+                                    <i class="fas fa-check-circle"></i>
+                                {% elif a.status == 'Cancelled' %}
+                                    <i class="fas fa-times-circle"></i>
+                                {% endif %}
+                                {{ a.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                    {% if not recent %}
+                    <tr>
+                        <td colspan="4">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">
+                                    <i class="fas fa-calendar-plus"></i>
+                                </div>
+                                <h4>No Appointments Yet</h4>
+                                <p>Your recent appointments will appear here once scheduled.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

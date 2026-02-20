@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}My Appointments{% endblock %}
+{% block page_title %}My Appointments{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header-banner">
+    <div class="page-header-content">
+        <div class="page-header-icon">
+            <i class="fas fa-calendar-check"></i>
+        </div>
+        <div>
+            <h2>My Appointments</h2>
+            <p class="page-header-subtitle">View your complete appointment history and upcoming visits</p>
+        </div>
+    </div>
+</div>
+
+<!-- Appointments Card -->
+<div class="card card-has-table">
+    <div class="card-header">
+        <div class="card-header-title">
+            <i class="fas fa-list-ul"></i>
+            <h3>Appointment History</h3>
+        </div>
+        {% if appointments and appointments.items %}
+        <div class="card-header-actions">
+            <span class="record-count-badge">
+                <i class="fas fa-file-medical-alt"></i>
+                {{ appointments.total }} Record{{ 's' if appointments.total != 1 }}
+            </span>
+        </div>
+        {% endif %}
+    </div>
+    <div class="card-body no-padding">
+        {% if appointments and appointments.items %}
+        <div class="table-responsive">
+            <table class="data-table data-table-hoverable">
+                <thead>
+                    <tr>
+                        <th class="th-narrow">ID</th>
+                        <th>Doctor</th>
+                        <th>Specialization</th>
+                        <th>Date & Time</th>
+                        <th>Status</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in appointments.items %}
+                    <tr class="table-row-animated">
+                        <td>
+                            <span class="text-id">#{{ a.id }}</span>
+                        </td>
+                        <td>
+                            <div class="doctor-inline">
+                                <div class="doctor-avatar-sm">
+                                    <i class="fas fa-user-md"></i>
+                                </div>
+                                <div class="doctor-inline-info">
+                                    <span class="doctor-inline-name">Dr. {{ a.doctor.user.username }}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="specialization-tag">
+                                <i class="fas fa-stethoscope"></i>
+                                {{ a.doctor.specialization }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="date-cell">
+                                <span class="date-primary">{{ a.date.strftime('%b %d, %Y') }}</span>
+                                <span class="date-secondary">{{ a.date.strftime('%I:%M %p') }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ a.status|lower }}">
+                                {% if a.status == 'Pending' %}
+                                    <i class="fas fa-clock"></i>
+                                {% elif a.status == 'Completed' %}
+                                    <i class="fas fa-check-circle"></i>
+                                {% elif a.status == 'Cancelled' %}
+                                    <i class="fas fa-times-circle"></i>
+                                {% endif %}
+                                {{ a.status }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="notes-preview" title="{{ a.notes or 'No notes' }}">
+                                {{ a.notes|truncate(35) if a.notes else '—' }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if appointments.pages > 1 %}
+        <div class="pagination-wrapper">
+            <div class="pagination">
+                {% if appointments.has_prev %}
+                <a href="?page={{ appointments.prev_num }}" class="pagination-btn pagination-prev">
+                    <i class="fas fa-chevron-left"></i>
+                    <span>Previous</span>
+                </a>
+                {% else %}
+                <span class="pagination-btn pagination-prev disabled">
+                    <i class="fas fa-chevron-left"></i>
+                    <span>Previous</span>
+                </span>
+                {% endif %}
+
+                <div class="pagination-pages">
+                    {% for p in range(1, appointments.pages + 1) %}
+                        {% if p == appointments.page %}
+                            <span class="pagination-page active">{{ p }}</span>
+                        {% elif p <= 3 or p > appointments.pages - 3 or (p >= appointments.page - 1 and p <= appointments.page + 1) %}
+                            <a href="?page={{ p }}" class="pagination-page">{{ p }}</a>
+                        {% elif p == 4 or p == appointments.pages - 3 %}
+                            <span class="pagination-ellipsis">...</span>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                {% if appointments.has_next %}
+                <a href="?page={{ appointments.next_num }}" class="pagination-btn pagination-next">
+                    <span>Next</span>
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+                {% else %}
+                <span class="pagination-btn pagination-next disabled">
+                    <span>Next</span>
+                    <i class="fas fa-chevron-right"></i>
+                </span>
+                {% endif %}
+            </div>
+            <div class="pagination-info">
+                Showing page <strong>{{ appointments.page }}</strong> of <strong>{{ appointments.pages }}</strong>
+                ({{ appointments.total }} total records)
+            </div>
+        </div>
+        {% endif %}
+
+        {% else %}
+        <!-- Empty State -->
+        <div class="empty-state">
+            <div class="empty-state-icon">
+                <i class="fas fa-calendar-times"></i>
+            </div>
+            <h4>No Appointments Found</h4>
+            <p>You don't have any appointments yet. Contact the receptionist to schedule your first visit.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
